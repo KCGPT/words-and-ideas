@@ -1,7 +1,1182 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>洋書の語彙帖 | Words & Ideas</title><style>
 *{box-sizing:border-box}body{margin:0;background:#eef3fa;color:#22254e;font:16px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:22px}header{border-bottom:1px solid #aebed4;padding:16px 0}h1,h2,.word{font-family:Georgia,'Times New Roman',serif}h1{font-size:clamp(30px,7vw,48px);margin:10px 0}h2{font-size:24px}small,.muted{color:#596981}button,input,select,textarea{font:inherit;padding:12px;border:1px solid #aebed4;border-radius:8px;background:#fff;color:inherit;max-width:100%}button{cursor:pointer}button.primary{background:#4661a4;color:white}nav,.controls{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}article,.panel{background:#ffffff;border:1px solid #aebed4;border-radius:14px;padding:22px;margin:16px 0}article{text-align:center;min-height:270px}.word{font-size:clamp(24px,6vw,40px);overflow-wrap:anywhere}#answer{font-size:21px;line-height:1.7}#details{font-size:15px;line-height:1.7}label{display:block;margin:10px 0}input,textarea{width:100%}form button{margin-top:8px}table{border-collapse:collapse;width:100%;text-align:left}td,th{border-bottom:1px solid #ddd;padding:10px 5px;vertical-align:top}td:first-child{overflow-wrap:anywhere} [hidden]{display:none!important}.status{font-variant-numeric:tabular-nums}footer{font-size:13px;color:#596981;margin:30px 0}@media(max-width:500px){main{padding:14px}article,.panel{padding:16px}td,th{font-size:14px}}
-header{background:linear-gradient(120deg,#22254e,#4661a4);color:#fff;padding:28px;border-radius:8px;border-bottom:3px solid #a9c9f2}header small,header a{color:#d8e5f5}article{box-shadow:0 8px 24px #22254e12;border-top:4px solid #609ac8}button:hover{border-color:#4661a4}button.primary{background:#22254e}summary{cursor:pointer;color:#23558c}</style></head><body><main><header><a href="https://kcgpt.github.io/bibliotheca/">← Bibliotheca</a><br><small>WORDS & IDEAS · A READER'S LEXICON</small><h1>洋書の語彙帖</h1><p>読むこと、考えること、言葉を自分のものにすること。</p></header><nav><button class="primary" id="studyTab">暗記する</button><button id="listTab">語彙一覧</button><button id="addTab">語彙・書籍を追加</button></nav><section class="panel"><label>書籍 <select id="book"></select></label><p class="status" id="stats"></p></section><section id="study"><div class="controls"><select id="direction" aria-label="出題方向"><option value="en">英語 → 日本語</option><option value="ja">日本語 → 英語</option></select><select id="filter" aria-label="出題範囲"><option value="due">今日の復習</option><option value="all">全語彙</option><option value="new">未習得</option><option value="learned">習得済み</option></select><button id="shuffle">シャッフル</button></div><article><small id="count"></small><h2 class="word" id="question"></h2><div id="answer" hidden></div><div id="details" hidden></div><button class="primary" id="reveal">答えを見る</button><div class="controls" id="rating" hidden style="justify-content:center"><button id="again">まだ覚えていない</button><button class="primary" id="good">覚えた</button></div></article><button id="next">次のカード</button></section><section id="list" hidden><label>検索<input id="search" placeholder="英語・日本語で検索"></label><div id="entries"></div></section><section class="panel" id="add" hidden><h2>新しい語彙</h2><form id="wordForm"><label>英語<input id="en" required></label><label>日本語<input id="ja" required></label><label>品詞<input id="pos"></label><label>発音<input id="ipa"></label><label>用例・チャンク<input id="example"></label><label>語源・文法・思想的背景<textarea id="note"></textarea></label><button class="primary">語彙を追加</button></form><h2>新しい書籍</h2><form id="bookForm"><label>書名<input id="title" required></label><label>著者<input id="author" required></label><button>書籍を追加</button></form><p id="notice" role="status"></p></section><footer>復習間隔：1・3・7・14・30・60日。学習履歴・自分で追加した語彙は端末のブラウザーに保存され、端末間では同期されません。用例は学習用の作例です。本文の確定訳ではありません。</footer></main><script>
-const base=[{"id":1,"en":"paradigmatic","pos":"形","ja":"典型的な、範型となる","example":"a paradigmatic example","book":"rorty","note":"ギリシア語 paradeigma（範例）。","ipa":"ˌpærədɪɡˈmætɪk"},{"id":2,"en":"discursive","pos":"形","ja":"言説的な、論述的な、とりとめのない","example":"discursive practice","book":"rorty","note":"discourse と同系。哲学では言説・推論によるという意味。","ipa":"dɪˈskɜːrsɪv"},{"id":3,"en":"culminating","pos":"動","ja":"頂点に達する、結実する","example":"culminating in reform","book":"rorty","note":"","ipa":"ˈkʌlmɪneɪtɪŋ"},{"id":4,"en":"repudiating","pos":"動","ja":"断固として否定する","example":"repudiate traditional values","book":"rorty","note":"","ipa":"rɪˈpjuːdieɪtɪŋ"},{"id":5,"en":"rest upon","pos":"熟","ja":"～に基づく","example":"rest upon an assumption","book":"rorty","note":"","ipa":""},{"id":6,"en":"philosophical proposition","pos":"名","ja":"哲学的命題","example":"defend a philosophical proposition","book":"rorty","note":"","ipa":""},{"id":7,"en":"antecedently","pos":"副","ja":"先立って、あらかじめ","example":"antecedently determined","book":"rorty","note":"","ipa":"ˌæntɪˈsiːdəntli"},{"id":8,"en":"primacy","pos":"名","ja":"優位性、第一義性","example":"the primacy of practice","book":"rorty","note":"ラテン語 primus（第一の）。","ipa":"ˈpraɪməsi"},{"id":9,"en":"dictum","pos":"名","ja":"格言、権威ある言明","example":"a philosophical dictum","book":"rorty","note":"ラテン語 dicere（言う）。","ipa":"ˈdɪktəm"},{"id":10,"en":"presaging","pos":"動","ja":"予兆する","example":"presage a new era","book":"rorty","note":"","ipa":"ˈpresɪdʒɪŋ"},{"id":11,"en":"wholeheartedly","pos":"副","ja":"心から、全面的に","example":"wholeheartedly support reform","book":"rorty","note":"","ipa":"ˌhoʊlˈhɑːrtɪdli"},{"id":12,"en":"plunge his seminal muscle","pos":"句","ja":"生殖器を突き入れるという生成的な性的比喩（文脈依存）","example":"詩的表現","book":"rorty","note":"","ipa":""},{"id":13,"en":"primeval","pos":"形","ja":"原初の、太古の","example":"primeval forest","book":"rorty","note":"","ipa":"praɪˈmiːvəl"},{"id":14,"en":"synthesis","pos":"名","ja":"総合、統合","example":"a synthesis of ideas","book":"rorty","note":"ギリシア語 syn（共に）＋ thesis（置くこと）。","ipa":"ˈsɪnθəsɪs"},{"id":15,"en":"play off","pos":"熟","ja":"対照させる、互いに利用する","example":"play one idea off against another","book":"rorty","note":"","ipa":""},{"id":16,"en":"strand","pos":"名","ja":"思想の潮流、系統","example":"a strand of political thought","book":"rorty","note":"","ipa":"strænd"},{"id":17,"en":"side-by-side development","pos":"名","ja":"並行的発展","example":"side-by-side development of traditions","book":"rorty","note":"","ipa":""},{"id":18,"en":"live-and-let-live","pos":"形","ja":"互いの生き方を尊重する","example":"a live-and-let-live attitude","book":"rorty","note":"","ipa":""},{"id":19,"en":"discord","pos":"名","ja":"不和、対立","example":"social discord","book":"rorty","note":"","ipa":"ˈdɪskɔːrd"},{"id":20,"en":"surmount","pos":"動","ja":"克服する","example":"surmount social divisions","book":"rorty","note":"","ipa":"sərˈmaʊnt"},{"id":21,"en":"immanent teleology","pos":"名","ja":"内在的目的論","example":"reject immanent teleology","book":"rorty","note":"immanent は内在的、teleology は τέλος（目的）＋ λόγος（論）。歴史の目的が内部にあるという考え。","ipa":""},{"id":22,"en":"thoroughgoing","pos":"形","ja":"徹底した","example":"a thoroughgoing reform","book":"rorty","note":"","ipa":"ˌθʌrəˈɡoʊɪŋ"},{"id":23,"en":"constituent","pos":"名・形","ja":"構成要素、構成員、構成する","example":"constituent elements","book":"rorty","note":"","ipa":"kənˈstɪtʃuənt"},{"id":24,"en":"substrata","pos":"名","ja":"基層、下層（複数）","example":"cultural substrata","book":"rorty","note":"substratum の複数形。","ipa":"ˈsʌbstrɑːtə"},{"id":25,"en":"ethnography","pos":"名","ja":"民族誌、民族誌的研究","example":"ethnographic research","book":"rorty","note":"","ipa":"eθˈnɑːɡrəfi"},{"id":26,"en":"vanguard","pos":"名","ja":"前衛、先駆者","example":"the vanguard of reform","book":"rorty","note":"","ipa":"ˈvænɡɑːrd"},{"id":27,"en":"weary","pos":"形・動","ja":"疲れた、うんざりした","example":"weary of conflict","book":"rorty","note":"","ipa":"ˈwɪri"},{"id":28,"en":"verge on","pos":"熟","ja":"～に近づく、ほとんど～である","example":"verge on nihilism","book":"rorty","note":"","ipa":""},{"id":29,"en":"legitimize","pos":"動","ja":"正当化する","example":"legitimize inequality","book":"rorty","note":"","ipa":"lɪˈdʒɪtəmaɪz"},{"id":30,"en":"substitute","pos":"動・名","ja":"代用する、代替物","example":"substitute hope for despair","book":"rorty","note":"","ipa":"ˈsʌbstɪtuːt"},{"id":31,"en":"stasis","pos":"名","ja":"停滞、静止","example":"political stasis","book":"rorty","note":"ギリシア語 στάσις。静止のほか古代政治では内紛。","ipa":"ˈsteɪsɪs"},{"id":32,"en":"intact","pos":"形","ja":"無傷の、そのままの","example":"leave the system intact","book":"rorty","note":"","ipa":"ɪnˈtækt"},{"id":33,"en":"choicest","pos":"形","ja":"最上の、選りすぐりの","example":"the choicest words","book":"rorty","note":"","ipa":"ˈtʃɔɪsɪst"},{"id":34,"en":"bound up","pos":"熟","ja":"密接に結びついた","example":"be bound up with dignity","book":"rorty","note":"","ipa":""},{"id":35,"en":"expediency","pos":"名","ja":"便宜、実利的判断","example":"political expediency","book":"rorty","note":"","ipa":"ɪkˈspiːdiənsi"},{"id":36,"en":"materialist","pos":"名・形","ja":"唯物論者、唯物論的な","example":"a materialist conception of history","book":"rorty","note":"","ipa":"məˈtɪriəlɪst"},{"id":37,"en":"enact","pos":"動","ja":"制定する、具現化する","example":"enact democratic ideals","book":"rorty","note":"","ipa":"ɪˈnækt"},{"id":38,"en":"honorific","pos":"名・形","ja":"敬称、称揚的な","example":"an honorific term","book":"rorty","note":"哲学では対象を称揚し価値を付与する言葉。","ipa":"ˌɑːnəˈrɪfɪk"},{"id":39,"en":"Levantine desert","pos":"名","ja":"レヴァントの砂漠","example":"the Levantine desert","book":"rorty","note":"","ipa":""},{"id":40,"en":"eschatological","pos":"形","ja":"終末論的な","example":"eschatological hope","book":"rorty","note":"ギリシア語 ἔσχατος（最後の）。","ipa":"ˌeskətəˈlɑːdʒɪkəl"},{"id":41,"en":"abode of peace","pos":"名","ja":"平和の住まい、安息の地","example":"an abode of peace","book":"rorty","note":"","ipa":""},{"id":42,"en":"parentage","pos":"名","ja":"出自、血統、系譜","example":"intellectual parentage","book":"rorty","note":"","ipa":"ˈperəntɪdʒ"},{"id":43,"en":"providence","pos":"名","ja":"神の摂理","example":"divine providence","book":"rorty","note":"ラテン語 providentia（先見、摂理）。","ipa":"ˈprɑːvɪdəns"},{"id":44,"en":"finite","pos":"形","ja":"有限の","example":"finite human existence","book":"rorty","note":"","ipa":"ˈfaɪnaɪt"},{"id":45,"en":"musing","pos":"名・動","ja":"物思い、思索","example":"philosophical musings","book":"rorty","note":"","ipa":"ˈmjuːzɪŋ"},{"id":46,"en":"copulation","pos":"名","ja":"性交、交接、結合","example":"a metaphor of copulation","book":"rorty","note":"ラテン語 copulatio（結合）。copula と同系。","ipa":"ˌkɑːpjəˈleɪʃən"},{"id":47,"en":"insouciant","pos":"形","ja":"屈託のない、無頓着な","example":"an insouciant attitude","book":"rorty","note":"フランス語 in- ＋ souci（心配）。","ipa":"ɪnˈsuːsiənt"},{"id":48,"en":"historiography","pos":"名","ja":"歴史叙述、歴史記述の方法論","example":"Marxist historiography","book":"rorty","note":"ギリシア語 ἱστορία ＋ γράφειν。歴史の記述方法を問題にする。","ipa":"hɪˌstɔːriˈɑːɡrəfi"},{"id":49,"en":"agon","pos":"名","ja":"闘争、競争、対抗","example":"political agon","book":"rorty","note":"ギリシア語 ἀγών（競技、闘争）。agonism、antagonist と関連。","ipa":"ˈæɡɑːn"},{"id":50,"en":"supplant","pos":"動","ja":"押しのけて取って代わる","example":"supplant an existing system","book":"rorty","note":"ラテン語 supplantare（足をすくう）。replace より押しのける含意。","ipa":"səˈplænt"},{"id":51,"en":"athwart","pos":"前・副","ja":"横切って、逆らって","example":"run athwart tradition","book":"rorty","note":"文語的。across / against の意味。","ipa":"əˈθwɔːrt"},{"id":52,"en":"perverse","pos":"形","ja":"道理に反する、倒錯した","example":"perverse incentives","book":"rorty","note":"ラテン語 pervertere（歪める）。意図に反する結果にも使う。","ipa":"pərˈvɜːrs"},{"id":53,"en":"abstainer","pos":"名","ja":"棄権者、参加を控える人","example":"a political abstainer","book":"rorty","note":"abstain ＋ -er。","ipa":"əbˈsteɪnər"},{"id":54,"en":"rueful","pos":"形","ja":"後悔に満ちた、苦笑を伴う","example":"a rueful smile","book":"rorty","note":"rue（後悔する）＋ -ful。","ipa":"ˈruːfəl"},{"id":55,"en":"extrapolation","pos":"名","ja":"外挿、既知の範囲を超えた推論","example":"extrapolation from historical trends","book":"rorty","note":"extra-（外）と interpolation をもとに形成。内挿と対照。","ipa":"ɪkˌstræpəˈleɪʃən"}];
+header{background:linear-gradient(120deg,#22254e,#4661a4);color:#fff;padding:28px;border-radius:8px;border-bottom:3px solid #a9c9f2}header small,header a{color:#d8e5f5}article{box-shadow:0 8px 24px #22254e12;border-top:4px solid #609ac8}button:hover{border-color:#4661a4}button.primary{background:#22254e}summary{cursor:pointer;color:#23558c}
+#answer,summary,.reading{overflow-wrap:anywhere;white-space:pre-line}
+.reading{text-align:left;line-height:1.8;margin:18px auto;max-width:660px;font-size:16px}
+.reading h3{font:600 13px system-ui;letter-spacing:.08em;color:#395d90;border-top:1px solid #dbe4ef;margin:17px 0 6px;padding-top:13px}
+.reading p{margin:4px 0 8px}
+.reading .en,.phrase{font:20px/1.45 Georgia,serif}
+.phrase{color:#25477b}
+.reading .gloss{color:#4c6079;font-size:15px}
+.reading .pair{background:#f2f6fc;border-left:3px solid #85a9d2;padding:8px 14px;margin-top:14px}
+.reading .meta{text-align:center;color:#516687}
+summary{line-height:1.65}summary span{display:block;color:#445572;font-size:15px;margin:4px 0 0 18px}
+</style></head><body><main><header><a href="https://kcgpt.github.io/bibliotheca/">← Bibliotheca</a><br><small>WORDS & IDEAS · A READER'S LEXICON</small><h1>洋書の語彙帖</h1><p>読むこと、考えること、言葉を自分のものにすること。</p></header><nav><button class="primary" id="studyTab">暗記する</button><button id="listTab">語彙一覧</button><button id="addTab">語彙・書籍を追加</button></nav><section class="panel"><label>書籍 <select id="book"></select></label><p class="status" id="stats"></p></section><section id="study"><div class="controls"><select id="direction" aria-label="出題方向"><option value="en">英語 → 日本語</option><option value="ja">日本語 → 英語</option></select><select id="filter" aria-label="出題範囲"><option value="due">今日の復習</option><option value="all">全語彙</option><option value="new">未習得</option><option value="learned">習得済み</option></select><button id="shuffle">シャッフル</button></div><article><small id="count"></small><h2 class="word" id="question"></h2><div id="answer" hidden></div><div id="details" hidden></div><button class="primary" id="reveal">答えを見る</button><div class="controls" id="rating" hidden style="justify-content:center"><button id="again">まだ覚えていない</button><button class="primary" id="good">覚えた</button></div></article><button id="next">次のカード</button></section><section id="list" hidden><label>検索<input id="search" placeholder="英語・日本語で検索"></label><div id="entries"></div></section><section class="panel" id="add" hidden><h2>新しい語彙</h2><form id="wordForm"><label>英語<input id="en" required></label><label>日本語<input id="ja" required></label><label>品詞<input id="pos"></label><label>発音<input id="ipa"></label><label>用例・チャンク<textarea id="example"></textarea></label><label>用例の和訳<textarea id="exampleJa"></textarea></label><label>語源・文法・思想的背景<textarea id="note"></textarea></label><button class="primary">語彙を追加</button></form><h2>新しい書籍</h2><form id="bookForm"><label>書名<input id="title" required></label><label>著者<input id="author" required></label><button>書籍を追加</button></form><p id="notice" role="status"></p></section><footer>復習間隔：1・3・7・14・30・60日。学習履歴・自分で追加した語彙は端末のブラウザーに保存され、端末間では同期されません。用例は学習用の作例です。本文の確定訳ではありません。</footer></main><script>
+const base=[
+  {
+    "id": 1,
+    "en": "paradigmatic",
+    "pos": "形",
+    "ja": "典型的な、範型となる",
+    "example": "a paradigmatic example",
+    "book": "rorty",
+    "note": "ギリシア語 paradeigma（範例）。",
+    "ipa": "ˌpærədɪɡˈmætɪk",
+    "examples": [
+      [
+        "The trial became a paradigmatic example of judicial independence.",
+        "その裁判は司法の独立を示す典型例となった。"
+      ]
+    ],
+    "tip": "単に「よくある」よりも、他の事例を理解するための型を示す。paradigmatic of A で「Aの典型である」。"
+  },
+  {
+    "id": 2,
+    "en": "discursive",
+    "pos": "形",
+    "ja": "言説的な、論述的な、とりとめのない",
+    "example": "discursive practice",
+    "book": "rorty",
+    "note": "discourse と同系。哲学では言説・推論によるという意味。",
+    "ipa": "dɪˈskɜːrsɪv",
+    "examples": [
+      [
+        "The author treats public debate as a discursive practice.",
+        "著者は公共の場での討論を言説実践として捉えている。"
+      ]
+    ],
+    "tip": "ここでは言葉を通じて意味を作る営みを指す。文章や話の評なら「話題があちこちに飛ぶ」という意味にもなる。"
+  },
+  {
+    "id": 3,
+    "en": "culminating",
+    "pos": "動",
+    "ja": "頂点に達する、結実する",
+    "example": "culminating in reform",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˈkʌlmɪneɪtɪŋ",
+    "examples": [
+      [
+        "A decade of protests followed, culminating in a change of government.",
+        "その後、抗議運動が10年続き、ついに政権交代に至った。"
+      ]
+    ],
+    "tip": "culminate in A は「一連の動きが最後にAに至る」。コンマの後の現在分詞が、それまでの経緯の帰結を示す。"
+  },
+  {
+    "id": 4,
+    "en": "repudiating",
+    "pos": "動",
+    "ja": "断固として否定する",
+    "example": "repudiate traditional values",
+    "book": "rorty",
+    "note": "",
+    "ipa": "rɪˈpjuːdieɪtɪŋ",
+    "examples": [
+      [
+        "By repudiating the old doctrine, she risked losing her allies.",
+        "従来の教義をきっぱりと退けたことで、彼女は仲間を失う危険を冒した。"
+      ]
+    ],
+    "tip": "repudiate は信条や責任などを明確に拒絶する他動詞。by の後なので動名詞になっている。"
+  },
+  {
+    "id": 5,
+    "en": "rest upon",
+    "pos": "熟",
+    "ja": "～に基づく",
+    "example": "rest upon an assumption",
+    "book": "rorty",
+    "note": "",
+    "ipa": "",
+    "examples": [
+      [
+        "Both arguments rest upon the same assumption.",
+        "二つの議論は同じ前提に立っている。"
+      ]
+    ],
+    "tip": "rest on ともいう。主語は議論や判断、upon の後はそれを支える根拠になる。"
+  },
+  {
+    "id": 6,
+    "en": "philosophical proposition",
+    "pos": "名",
+    "ja": "哲学的命題",
+    "example": "defend a philosophical proposition",
+    "book": "rorty",
+    "note": "",
+    "ipa": "",
+    "examples": [
+      [
+        "Can a novel defend a philosophical proposition?",
+        "小説は哲学的命題を擁護できるだろうか。"
+      ]
+    ],
+    "tip": "proposition は、ここでは真偽を問える主張の内容。「提案」と訳すのは行動や計画を持ちかける場合。"
+  },
+  {
+    "id": 7,
+    "en": "antecedently",
+    "pos": "副",
+    "ja": "先立って、あらかじめ",
+    "example": "antecedently determined",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˌæntɪˈsiːdəntli",
+    "examples": [
+      [
+        "The outcome of the debate was not antecedently determined.",
+        "討論の結末はあらかじめ決まっていたわけではない。"
+      ]
+    ],
+    "tip": "何かを始める前にすでに成立していることを示す硬い副詞。ここでは determined を修飾する。"
+  },
+  {
+    "id": 8,
+    "en": "primacy",
+    "pos": "名",
+    "ja": "優位性、第一義性",
+    "example": "the primacy of practice",
+    "book": "rorty",
+    "note": "ラテン語 primus（第一の）。",
+    "ipa": "ˈpraɪməsi",
+    "examples": [
+      [
+        "She argues for the primacy of practice over theory.",
+        "彼女は理論よりも実践が優先されるべきだと論じている。"
+      ]
+    ],
+    "tip": "the primacy of A over B で「Bに対するAの優位」。何を第一に置くかが論点になる。"
+  },
+  {
+    "id": 9,
+    "en": "dictum",
+    "pos": "名",
+    "ja": "格言、権威ある言明",
+    "example": "a philosophical dictum",
+    "book": "rorty",
+    "note": "ラテン語 dicere（言う）。",
+    "ipa": "ˈdɪktəm",
+    "examples": [
+      [
+        "His favorite dictum was that every generation must earn its freedom anew.",
+        "どの世代も自らの自由を改めて勝ち取らねばならない、というのが彼の持論だった。"
+      ]
+    ],
+    "tip": "思想や原則を簡潔に言い切った言葉。複数形は dicta または dictums。"
+  },
+  {
+    "id": 10,
+    "en": "presaging",
+    "pos": "動",
+    "ja": "～の前触れとなる、～を予示する",
+    "example": "presage a new era",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˈpresɪdʒɪŋ",
+    "examples": [
+      [
+        "The first local victories were seen as presaging a new era.",
+        "地方での最初の勝利は、新時代の到来を告げるものと受け止められた。"
+      ]
+    ],
+    "tip": "presage は出来事が後の変化の兆しになること。be seen as doing で「～するものと見なされる」。"
+  },
+  {
+    "id": 11,
+    "en": "wholeheartedly",
+    "pos": "副",
+    "ja": "心から、全面的に",
+    "example": "wholeheartedly support reform",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˌhoʊlˈhɑːrtɪdli",
+    "examples": [
+      [
+        "I wholeheartedly support the aim of the reform, but I question the means.",
+        "改革の目的には心から賛成だが、手段には疑問がある。"
+      ]
+    ],
+    "tip": "賛同や支持に留保がないことを表す。ここでは支持の対象が the aim に限定されている。"
+  },
+  {
+    "id": 12,
+    "en": "plunge his seminal muscle",
+    "pos": "句",
+    "ja": "生殖器を突き入れるという生成的な性的比喩（文脈依存）",
+    "example": "plunge his seminal muscle",
+    "book": "rorty",
+    "note": "",
+    "ipa": "",
+    "examples": [
+      [
+        "The phrase “plunge his seminal muscle” gives the idea of creation a bodily force.",
+        "「生殖器を突き入れる」という表現は、創造という観念に肉体的な力を与えている。"
+      ]
+    ],
+    "tip": "plunge A into B は「AをBに勢いよく突き入れる」。この詩的な表現では seminal の生殖に関わる意味と、新しいものを生む意味が重なる。"
+  },
+  {
+    "id": 13,
+    "en": "primeval",
+    "pos": "形",
+    "ja": "原初の、太古の",
+    "example": "primeval forest",
+    "book": "rorty",
+    "note": "",
+    "ipa": "praɪˈmiːvəl",
+    "examples": [
+      [
+        "Beyond the village lay a primeval forest.",
+        "村の向こうには太古からの森が広がっていた。"
+      ]
+    ],
+    "tip": "遠い起源を感じさせる形容詞。場所を表す句が文頭に出たため、動詞 lay の後ろに主語が来ている。"
+  },
+  {
+    "id": 14,
+    "en": "synthesis",
+    "pos": "名",
+    "ja": "総合、統合",
+    "example": "a synthesis of ideas",
+    "book": "rorty",
+    "note": "ギリシア語 syn（共に）＋ thesis（置くこと）。",
+    "ipa": "ˈsɪnθəsɪs",
+    "examples": [
+      [
+        "Her essay offers a synthesis of two rival traditions.",
+        "彼女の論考は対立する二つの伝統を統合している。"
+      ]
+    ],
+    "tip": "a synthesis of A and B は、別々の要素から一つのまとまりを作ること。複数形は syntheses。"
+  },
+  {
+    "id": 15,
+    "en": "play off",
+    "pos": "熟",
+    "ja": "対照させる、互いに利用する",
+    "example": "play one idea off against another",
+    "book": "rorty",
+    "note": "",
+    "ipa": "",
+    "examples": [
+      [
+        "The novelist plays the narrator’s optimism off against the reader’s doubts.",
+        "小説家は語り手の楽観と読者の疑念を対照させ、互いを際立たせる。"
+      ]
+    ],
+    "tip": "play A off against B は二者の対照を利用する。人を目的語にすると「両者を競わせて利用する」とも訳せる。"
+  },
+  {
+    "id": 16,
+    "en": "strand",
+    "pos": "名",
+    "ja": "思想の潮流、系統",
+    "example": "a strand of political thought",
+    "book": "rorty",
+    "note": "",
+    "ipa": "strænd",
+    "examples": [
+      [
+        "One strand of liberal thought places unusual weight on education.",
+        "自由主義思想の一つの潮流は、教育をとりわけ重視する。"
+      ]
+    ],
+    "tip": "糸やより糸の一本というイメージ。多様な思想の中で、たどることのできる一つの系統を取り出す。"
+  },
+  {
+    "id": 17,
+    "en": "side-by-side development",
+    "pos": "名",
+    "ja": "並行的発展",
+    "example": "side-by-side development of traditions",
+    "book": "rorty",
+    "note": "",
+    "ipa": "",
+    "examples": [
+      [
+        "The side-by-side development of the two traditions made comparison possible.",
+        "二つの伝統が並行して発展したことで、比較が可能になった。"
+      ]
+    ],
+    "tip": "名詞の前ではハイフンで結ぶ。動詞の後なら The two traditions developed side by side. と書く。"
+  },
+  {
+    "id": 18,
+    "en": "live-and-let-live",
+    "pos": "形",
+    "ja": "互いの生き方を尊重する",
+    "example": "a live-and-let-live attitude",
+    "book": "rorty",
+    "note": "",
+    "ipa": "",
+    "examples": [
+      [
+        "A live-and-let-live attitude helped the neighbors get along.",
+        "互いの生き方に干渉しない姿勢が、近所づきあいを円滑にした。"
+      ]
+    ],
+    "tip": "Live and let live. は「自分も自由に生き、人にもそうさせよ」。ここでは全体が attitude を修飾する。"
+  },
+  {
+    "id": 19,
+    "en": "discord",
+    "pos": "名",
+    "ja": "不和、対立",
+    "example": "social discord",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˈdɪskɔːrd",
+    "examples": [
+      [
+        "The dispute sowed discord among former allies.",
+        "その争いはかつての仲間の間に不和の種をまいた。"
+      ]
+    ],
+    "tip": "sow discord は「不和を引き起こす」。意見の相違が人間関係の不調和にまで及ぶ響きがある。"
+  },
+  {
+    "id": 20,
+    "en": "surmount",
+    "pos": "動",
+    "ja": "克服する",
+    "example": "surmount social divisions",
+    "book": "rorty",
+    "note": "",
+    "ipa": "sərˈmaʊnt",
+    "examples": [
+      [
+        "No party can surmount these obstacles alone.",
+        "どの政党も単独ではこうした障害を乗り越えられない。"
+      ]
+    ],
+    "tip": "障害や困難を直接目的語に取る硬い動詞。surmount obstacles では前置詞を挟まない。"
+  },
+  {
+    "id": 21,
+    "en": "immanent teleology",
+    "pos": "名",
+    "ja": "内在的目的論",
+    "example": "reject immanent teleology",
+    "book": "rorty",
+    "note": "immanent は内在的、teleology は τέλος（目的）＋ λόγος（論）。歴史の目的が内部にあるという考え。",
+    "ipa": "",
+    "examples": [
+      [
+        "To reject immanent teleology is to deny that history has a built-in goal.",
+        "内在的目的論を退けるとは、歴史にあらかじめ目的が組み込まれているという見方を否定することだ。"
+      ]
+    ],
+    "tip": "immanent は「内在する」。ここで問われるのは、歴史の進行そのものに到達すべき終点があるかどうか。"
+  },
+  {
+    "id": 22,
+    "en": "thoroughgoing",
+    "pos": "形",
+    "ja": "徹底した",
+    "example": "a thoroughgoing reform",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˌθʌrəˈɡoʊɪŋ",
+    "examples": [
+      [
+        "The crisis led to a thoroughgoing reform of the electoral system.",
+        "危機をきっかけに選挙制度が全面的に改革された。"
+      ]
+    ],
+    "tip": "改革や批判が細部や根本にまで及ぶことを強調する。a thoroughgoing skeptic なら「徹底した懐疑論者」。"
+  },
+  {
+    "id": 23,
+    "en": "constituent",
+    "pos": "名・形",
+    "ja": "構成要素、構成員、構成する",
+    "example": "constituent elements",
+    "book": "rorty",
+    "note": "",
+    "ipa": "kənˈstɪtʃuənt",
+    "examples": [
+      [
+        "The committee examined the plan’s constituent elements.",
+        "委員会は計画を構成する諸要素を検討した。"
+      ]
+    ],
+    "tip": "形容詞では全体を構成するものを示す。名詞では「構成要素」のほか、議員が代表する「選挙区の有権者」も指す。"
+  },
+  {
+    "id": 24,
+    "en": "substrata",
+    "pos": "名",
+    "ja": "基層、下層（複数）",
+    "example": "cultural substrata",
+    "book": "rorty",
+    "note": "substratum の複数形。",
+    "ipa": "ˈsʌbstrɑːtə",
+    "examples": [
+      [
+        "The festival reveals several cultural substrata.",
+        "その祭りには文化のいくつもの基層が表れている。"
+      ]
+    ],
+    "tip": "表面に見える習慣や制度の下に残っている、より古い層や基盤をいう。"
+  },
+  {
+    "id": 25,
+    "en": "ethnography",
+    "pos": "名",
+    "ja": "民族誌、民族誌的研究",
+    "example": "ethnographic research",
+    "book": "rorty",
+    "note": "",
+    "ipa": "eθˈnɑːɡrəfi",
+    "examples": [
+      [
+        "Her ethnography of the factory draws on years of observation.",
+        "その工場を扱った彼女の民族誌は、何年にもわたる観察に基づいている。"
+      ]
+    ],
+    "tip": "現地で人々の暮らしを観察し記述する研究方法と、その成果としての記述の両方を指す。形容詞は ethnographic。"
+  },
+  {
+    "id": 26,
+    "en": "vanguard",
+    "pos": "名",
+    "ja": "前衛、先駆者",
+    "example": "the vanguard of reform",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˈvænɡɑːrd",
+    "examples": [
+      [
+        "Local teachers were in the vanguard of the reform movement.",
+        "地元の教師たちが改革運動の先頭に立っていた。"
+      ]
+    ],
+    "tip": "in the vanguard of A で「Aの先頭に立って」。後に続く人々に先んじて新しい動きを起こす集団を指す。"
+  },
+  {
+    "id": 27,
+    "en": "weary",
+    "pos": "形・動",
+    "ja": "疲れた、うんざりした",
+    "example": "weary of conflict",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˈwɪri",
+    "examples": [
+      [
+        "Voters grew weary of promises that led nowhere.",
+        "有権者は何の成果も生まない公約にうんざりしていった。"
+      ]
+    ],
+    "tip": "grow weary of A は「次第にAに嫌気が差す」。警戒するという意味の wary of と区別する。"
+  },
+  {
+    "id": 28,
+    "en": "verge on",
+    "pos": "熟",
+    "ja": "～に近づく、ほとんど～である",
+    "example": "verge on nihilism",
+    "book": "rorty",
+    "note": "",
+    "ipa": "",
+    "examples": [
+      [
+        "His skepticism sometimes verges on nihilism.",
+        "彼の懐疑主義はときに虚無主義に近づく。"
+      ]
+    ],
+    "tip": "verge on A は「ほとんどAと言えるほどだ」。境界に近づいているが、完全に同じだとは断定していない。"
+  },
+  {
+    "id": 29,
+    "en": "legitimize",
+    "pos": "動",
+    "ja": "正当化する",
+    "example": "legitimize inequality",
+    "book": "rorty",
+    "note": "",
+    "ipa": "lɪˈdʒɪtəmaɪz",
+    "examples": [
+      [
+        "The myth helped legitimize an unequal distribution of power.",
+        "その神話は権力の不平等な配分を正当化するのに一役買った。"
+      ]
+    ],
+    "tip": "ある制度や行為を正当なものとして人々に受け入れさせる。法律上の合法化を指す legalize とは区別する。"
+  },
+  {
+    "id": 30,
+    "en": "substitute",
+    "pos": "動・名",
+    "ja": "代用する、代替物",
+    "example": "substitute hope for despair",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˈsʌbstɪtuːt",
+    "examples": [
+      [
+        "We must not substitute slogans for arguments.",
+        "議論をスローガンで済ませてはならない。"
+      ]
+    ],
+    "tip": "substitute A for B は「Bの代わりにAを使う」。新しく使うものが A。名詞なら a substitute for B。"
+  },
+  {
+    "id": 31,
+    "en": "stasis",
+    "pos": "名",
+    "ja": "停滞、静止",
+    "example": "political stasis",
+    "book": "rorty",
+    "note": "ギリシア語 στάσις。静止のほか古代政治では内紛。",
+    "ipa": "ˈsteɪsɪs",
+    "examples": [
+      [
+        "The election ended a decade of political stasis.",
+        "その選挙で10年に及ぶ政治の停滞が終わった。"
+      ]
+    ],
+    "tip": "動くはずのものが動かず、変化が止まった状態を指す。この例では政治的な行き詰まり。"
+  },
+  {
+    "id": 32,
+    "en": "intact",
+    "pos": "形",
+    "ja": "無傷の、そのままの",
+    "example": "leave the system intact",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ɪnˈtækt",
+    "examples": [
+      [
+        "The reform left the old hierarchy intact.",
+        "改革後も古い序列はそっくり残った。"
+      ]
+    ],
+    "tip": "leave A intact は「Aを元のまま残す」。intact は目的語 A がどんな状態で残ったかを説明する。"
+  },
+  {
+    "id": 33,
+    "en": "choicest",
+    "pos": "形",
+    "ja": "最上の、選りすぐりの",
+    "example": "the choicest words",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˈtʃɔɪsɪst",
+    "examples": [
+      [
+        "She reserved her choicest words for the final paragraph.",
+        "彼女はとっておきの言葉を最終段落まで取っておいた。"
+      ]
+    ],
+    "tip": "形容詞 choice の最上級。choice words は文脈によって皮肉に「辛辣な言葉」を指すこともある。"
+  },
+  {
+    "id": 34,
+    "en": "bound up",
+    "pos": "熟",
+    "ja": "密接に結びついた",
+    "example": "be bound up with dignity",
+    "book": "rorty",
+    "note": "",
+    "ipa": "",
+    "examples": [
+      [
+        "For him, freedom was bound up with dignity.",
+        "彼にとって自由は尊厳と切り離せないものだった。"
+      ]
+    ],
+    "tip": "be bound up with A は、二つの事柄が深く絡み合っていること。be bound to do（きっと～する）とは別の構文。"
+  },
+  {
+    "id": 35,
+    "en": "expediency",
+    "pos": "名",
+    "ja": "便宜、実利的判断",
+    "example": "political expediency",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ɪkˈspiːdiənsi",
+    "examples": [
+      [
+        "They chose silence out of political expediency.",
+        "彼らは政治的な得失を考えて沈黙を選んだ。"
+      ]
+    ],
+    "tip": "out of expediency は「都合を優先して」。理念や原則より、その場で有利な結果を選んだという批判を帯びることがある。"
+  },
+  {
+    "id": 36,
+    "en": "materialist",
+    "pos": "名・形",
+    "ja": "唯物論者、唯物論的な",
+    "example": "a materialist conception of history",
+    "book": "rorty",
+    "note": "",
+    "ipa": "məˈtɪriəlɪst",
+    "examples": [
+      [
+        "A materialist account of history begins with the conditions of production.",
+        "唯物論的な歴史の説明は、生産の諸条件を出発点とする。"
+      ]
+    ],
+    "tip": "哲学では物質的な条件を重視する立場。日常語で物やお金に執着する人を指す場合とは区別する。"
+  },
+  {
+    "id": 37,
+    "en": "enact",
+    "pos": "動",
+    "ja": "制定する、具現化する",
+    "example": "enact democratic ideals",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ɪˈnækt",
+    "examples": [
+      [
+        "Citizens enact democratic ideals when they listen to opponents.",
+        "市民は反対者に耳を傾けるとき、民主主義の理念を行動で示している。"
+      ]
+    ],
+    "tip": "enact a law なら「法律を制定する」。理念や価値を目的語に取ると「実践を通じて形にする」。"
+  },
+  {
+    "id": 38,
+    "en": "honorific",
+    "pos": "名・形",
+    "ja": "敬称、称揚的な",
+    "example": "an honorific term",
+    "book": "rorty",
+    "note": "哲学では対象を称揚し価値を付与する言葉。",
+    "ipa": "ˌɑːnəˈrɪfɪk",
+    "examples": [
+      [
+        "In this debate, “rational” functions as an honorific term.",
+        "この議論では「合理的」という語が、相手を高く評価する言葉として働いている。"
+      ]
+    ],
+    "tip": "名詞なら敬称。ここでは語を使うこと自体が、対象への賛意を表すという点に注目する。"
+  },
+  {
+    "id": 39,
+    "en": "Levantine desert",
+    "pos": "名",
+    "ja": "レヴァントの砂漠",
+    "example": "the Levantine desert",
+    "book": "rorty",
+    "note": "",
+    "ipa": "",
+    "examples": [
+      [
+        "The travelers crossed the Levantine desert at night.",
+        "旅人たちは夜のうちにレヴァントの砂漠を横断した。"
+      ]
+    ],
+    "tip": "Levantine は地中海東岸のレヴァント地方に関する形容詞。ここでは砂漠の所在を示している。"
+  },
+  {
+    "id": 40,
+    "en": "eschatological",
+    "pos": "形",
+    "ja": "終末論的な",
+    "example": "eschatological hope",
+    "book": "rorty",
+    "note": "ギリシア語 ἔσχατος（最後の）。",
+    "ipa": "ˌeskətəˈlɑːdʒɪkəl",
+    "examples": [
+      [
+        "The novel gives political hope an eschatological dimension.",
+        "その小説は政治的な希望に終末論的な意味合いを与えている。"
+      ]
+    ],
+    "tip": "世界や歴史の最終的な帰結、救済などに関わる語。単に破局的という意味に限らない。"
+  },
+  {
+    "id": 41,
+    "en": "abode of peace",
+    "pos": "名",
+    "ja": "平和の住まい、安息の地",
+    "example": "an abode of peace",
+    "book": "rorty",
+    "note": "",
+    "ipa": "",
+    "examples": [
+      [
+        "After years of exile, she imagined her homeland as an abode of peace.",
+        "長い亡命生活を経て、彼女は故国を安息の地として思い描いた。"
+      ]
+    ],
+    "tip": "abode は住まいを指す文語。of peace は、その場所を特徴づけるものを表している。"
+  },
+  {
+    "id": 42,
+    "en": "parentage",
+    "pos": "名",
+    "ja": "出自、血統、系譜",
+    "example": "intellectual parentage",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˈperəntɪdʒ",
+    "examples": [
+      [
+        "The two movements share a common intellectual parentage.",
+        "二つの運動は思想的な源流を同じくしている。"
+      ]
+    ],
+    "tip": "本来は親や家系のこと。思想や運動について使うと、何に由来し、誰の影響を受けたかを表す。"
+  },
+  {
+    "id": 43,
+    "en": "providence",
+    "pos": "名",
+    "ja": "神の摂理",
+    "example": "divine providence",
+    "book": "rorty",
+    "note": "ラテン語 providentia（先見、摂理）。",
+    "ipa": "ˈprɑːvɪdəns",
+    "examples": [
+      [
+        "She attributed their safe return to divine providence.",
+        "彼女は、彼らが無事に帰れたのは神の摂理のおかげだと考えた。"
+      ]
+    ],
+    "tip": "宗教的な文脈では、神が世界の出来事を導く働きを指す。大文字で Providence と書いて神そのものを表すこともある。"
+  },
+  {
+    "id": 44,
+    "en": "finite",
+    "pos": "形",
+    "ja": "有限の",
+    "example": "finite human existence",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˈfaɪnaɪt",
+    "examples": [
+      [
+        "Our time is finite, and so is our patience.",
+        "私たちの時間には限りがあり、忍耐にも限りがある。"
+      ]
+    ],
+    "tip": "範囲や量に限界があること。哲学での human finitude は「人間の有限性」。反対語は infinite。"
+  },
+  {
+    "id": 45,
+    "en": "musing",
+    "pos": "名・動",
+    "ja": "物思い、思索",
+    "example": "philosophical musings",
+    "book": "rorty",
+    "note": "",
+    "ipa": "ˈmjuːzɪŋ",
+    "examples": [
+      [
+        "Her private musings on justice later became a public lecture.",
+        "正義について彼女がひそかに巡らせた思索は、のちに公開講演となった。"
+      ]
+    ],
+    "tip": "名詞では musings と複数で使うことが多い。動詞なら muse on A で「Aについて思いを巡らせる」。"
+  },
+  {
+    "id": 46,
+    "en": "copulation",
+    "pos": "名",
+    "ja": "性交、交接、結合",
+    "example": "a metaphor of copulation",
+    "book": "rorty",
+    "note": "ラテン語 copulatio（結合）。copula と同系。",
+    "ipa": "ˌkɑːpjəˈleɪʃən",
+    "examples": [
+      [
+        "The critic reads the image of copulation as a metaphor for creation.",
+        "批評家は性交のイメージを創造の比喩として読み解いている。"
+      ]
+    ],
+    "tip": "生物学や文芸批評で使われる硬い名詞。read A as B は「AをBと解釈する」。"
+  },
+  {
+    "id": 47,
+    "en": "insouciant",
+    "pos": "形",
+    "ja": "屈託のない、無頓着な",
+    "example": "an insouciant attitude",
+    "book": "rorty",
+    "note": "フランス語 in- ＋ souci（心配）。",
+    "ipa": "ɪnˈsuːsiənt",
+    "examples": [
+      [
+        "His insouciant reply irritated those who had lost their jobs.",
+        "彼のあっけらかんとした返答は、失職した人たちの神経を逆なでした。"
+      ]
+    ],
+    "tip": "心配する様子がないこと。魅力的な気楽さを褒める場合も、深刻な問題への無頓着さを責める場合もある。"
+  },
+  {
+    "id": 48,
+    "en": "historiography",
+    "pos": "名",
+    "ja": "歴史叙述、歴史記述の方法論",
+    "example": "Marxist historiography",
+    "book": "rorty",
+    "note": "ギリシア語 ἱστορία ＋ γράφειν。歴史の記述方法を問題にする。",
+    "ipa": "hɪˌstɔːriˈɑːɡrəfi",
+    "examples": [
+      [
+        "The book changed the historiography of the revolution.",
+        "その本は革命の歴史の書き方を変えた。"
+      ]
+    ],
+    "tip": "出来事そのものに加え、歴史家がどの史料を選び、どの視点から出来事を描いてきたかに焦点を当てる。"
+  },
+  {
+    "id": 49,
+    "en": "agon",
+    "pos": "名",
+    "ja": "闘争、競争、対抗",
+    "example": "political agon",
+    "book": "rorty",
+    "note": "ギリシア語 ἀγών（競技、闘争）。agonism、antagonist と関連。",
+    "ipa": "ˈæɡɑːn",
+    "examples": [
+      [
+        "The essay portrays democracy as an agon among rival visions of the future.",
+        "その論考は民主主義を、異なる未来像がせめぎ合う場として描く。"
+      ]
+    ],
+    "tip": "文芸・政治思想で、対立する立場が公に競い合う場面を表す。単なる苦痛をいう agony とは異なる。"
+  },
+  {
+    "id": 50,
+    "en": "supplant",
+    "pos": "動",
+    "ja": "押しのけて取って代わる",
+    "example": "supplant an existing system",
+    "book": "rorty",
+    "note": "ラテン語 supplantare（足をすくう）。replace より押しのける含意。",
+    "ipa": "səˈplænt",
+    "examples": [
+      [
+        "A new account of the past gradually supplanted the old one.",
+        "過去をめぐる新しい説明が、次第に古い説明に取って代わった。"
+      ]
+    ],
+    "tip": "主語が新たに地位を占め、目的語がその地位を失う。A supplants B では、残るのは A。"
+  },
+  {
+    "id": 51,
+    "en": "athwart",
+    "pos": "前・副",
+    "ja": "横切って、逆らって",
+    "example": "run athwart tradition",
+    "book": "rorty",
+    "note": "文語的。across / against の意味。",
+    "ipa": "əˈθwɔːrt",
+    "examples": [
+      [
+        "The proposal runs athwart a long tradition of local autonomy.",
+        "その提案は地方自治の長い伝統に逆らうものだ。"
+      ]
+    ],
+    "tip": "空間的には「横切って」。run athwart A では、方針などがAと衝突することを表す。"
+  },
+  {
+    "id": 52,
+    "en": "perverse",
+    "pos": "形",
+    "ja": "道理に反する、倒錯した",
+    "example": "perverse incentives",
+    "book": "rorty",
+    "note": "ラテン語 pervertere（歪める）。意図に反する結果にも使う。",
+    "ipa": "pərˈvɜːrs",
+    "examples": [
+      [
+        "The rule created a perverse incentive to hide mistakes.",
+        "その規則は、かえって過ちを隠す動機を生んだ。"
+      ]
+    ],
+    "tip": "perverse incentive は、制度が本来の目的と逆の行動を促してしまうこと。ここでは「逆効果の」が自然。"
+  },
+  {
+    "id": 53,
+    "en": "abstainer",
+    "pos": "名",
+    "ja": "棄権者、参加を控える人",
+    "example": "a political abstainer",
+    "book": "rorty",
+    "note": "abstain ＋ -er。",
+    "ipa": "əbˈsteɪnər",
+    "examples": [
+      [
+        "The abstainers outnumbered those who voted against the motion.",
+        "棄権者の数は動議に反対票を投じた人の数を上回った。"
+      ]
+    ],
+    "tip": "投票で賛否の表明を控えた人を指す。飲酒の話題なら「お酒を飲まない人」。動詞は abstain from A。"
+  },
+  {
+    "id": 54,
+    "en": "rueful",
+    "pos": "形",
+    "ja": "後悔に満ちた、苦笑を伴う",
+    "example": "a rueful smile",
+    "book": "rorty",
+    "note": "rue（後悔する）＋ -ful。",
+    "ipa": "ˈruːfəl",
+    "examples": [
+      [
+        "He gave a rueful smile as he recalled his prediction.",
+        "自分の予言を思い出し、彼は苦笑いを浮かべた。"
+      ]
+    ],
+    "tip": "残念さや後悔に、自分の失敗を少しおかしく思う気持ちが交じることがある。表情や口調によく使う。"
+  },
+  {
+    "id": 55,
+    "en": "extrapolation",
+    "pos": "名",
+    "ja": "外挿、既知の範囲を超えた推論",
+    "example": "extrapolation from historical trends",
+    "book": "rorty",
+    "note": "extra-（外）と interpolation をもとに形成。内挿と対照。",
+    "ipa": "ɪkˌstræpəˈleɪʃən",
+    "examples": [
+      [
+        "The forecast is an extrapolation from ten years of data.",
+        "その予測は10年分のデータに基づく外挿だ。"
+      ]
+    ],
+    "tip": "観測した範囲の傾向を、その外側まで延ばして推測すること。過去と同じ傾向が続くという仮定が潜む。"
+  },
+  {
+    "id": 56,
+    "book": "rorty",
+    "en": "cling",
+    "pos": "自動詞",
+    "ipa": "klɪŋ",
+    "ja": "しがみつく、すがる、固執する",
+    "tip": "cling – clung – clung。cling to の後には、手放せない希望や信念も置ける。何にすがるかによって、粘り強さにも頑迷さにも読める。",
+    "examples": [
+      [
+        "It is comforting to cling to an illusion of national innocence.",
+        "自国には何の罪もないという幻想にすがると、心が安らぐ。",
+        "cling to an illusion",
+        "幻想にすがる"
+      ],
+      [
+        "She clung to her convictions even as her allies changed sides.",
+        "仲間が次々と寝返っても、彼女は自分の信念を曲げなかった。",
+        "cling to one's convictions",
+        "自らの信念に固執する"
+      ]
+    ]
+  },
+  {
+    "id": 57,
+    "book": "rorty",
+    "en": "virile",
+    "pos": "形容詞",
+    "ipa": "ˈvɪrəl",
+    "ja": "雄々しい、精力的な、力強い",
+    "tip": "伝統的に男性的とされてきた活力を表す。文章や芸術を評する場合は「力強い」。macho には男らしさを誇示することへの批判がこもりやすい。",
+    "examples": [
+      [
+        "Reviewers once praised his virile prose.",
+        "かつて書評家たちは彼の力強い散文を称賛した。",
+        "virile prose",
+        "力強い散文"
+      ]
+    ]
+  },
+  {
+    "id": 58,
+    "book": "rorty",
+    "en": "sheer macho arrogance",
+    "pos": "名詞句",
+    "ipa": "ʃɪr ˈmɑːtʃoʊ ˈærəɡəns",
+    "ja": "男らしさをひけらかす、むき出しの傲慢さ",
+    "tip": "sheer は「まったくの」と強調する語。out of は行為の動機を示す。強さを見せつけたいがための判断だった、と批判している。",
+    "examples": [
+      [
+        "Out of sheer macho arrogance, the leaders refused to admit defeat.",
+        "指導者たちは、ひたすら男の意地と傲慢さから敗北を認めようとしなかった。",
+        "out of sheer macho arrogance",
+        "ひたすら男の意地と傲慢さから"
+      ]
+    ]
+  },
+  {
+    "id": 59,
+    "book": "rorty",
+    "en": "temper",
+    "pos": "他動詞・名詞",
+    "ipa": "ˈtempər",
+    "ja": "和らげる、抑える、節度を与える／気質、気性、怒り",
+    "tip": "temper A with B は「AにBを加えて、行き過ぎを抑える」。名詞の temper は人の気性を指し、lose one’s temper で「かっとなる」。",
+    "examples": [
+      [
+        "Reformers must temper enthusiasm with caution.",
+        "改革を進める人には、熱意とともに慎重さも必要だ。",
+        "temper enthusiasm with caution",
+        "熱意に慎重さを加える"
+      ],
+      [
+        "A good judge knows when to temper justice with mercy.",
+        "優れた裁判官は、いつ正義に慈悲を加えるべきかを心得ている。",
+        "temper justice with mercy",
+        "正義に慈悲を加える"
+      ],
+      [
+        "He lost his temper when she questioned his motives.",
+        "彼女に動機を疑われて、彼はかっとなった。",
+        "lose one's temper",
+        "かっとなる"
+      ]
+    ]
+  },
+  {
+    "id": 60,
+    "book": "rorty",
+    "en": "chasten",
+    "pos": "他動詞",
+    "ipa": "ˈtʃeɪsən",
+    "ja": "慢心を戒める、反省を促す、謙虚にさせる",
+    "tip": "失敗や経験が人のおごりをくじくこと。chasten は本人の反省に、chastise は叱る側の行為に焦点がある。",
+    "examples": [
+      [
+        "Chastened by experience, she made no promises this time.",
+        "経験に懲りて、彼女は今回は何も約束しなかった。",
+        "be chastened by experience",
+        "経験によって謙虚になる"
+      ],
+      [
+        "An honest account of the past can chasten and temper such pride.",
+        "過去をありのままに語ることで、そうした誇りの行き過ぎを戒め、和らげることができる。",
+        "chasten and temper such pride",
+        "そうした誇りの行き過ぎを戒め、和らげる"
+      ]
+    ]
+  },
+  {
+    "id": 61,
+    "book": "rorty",
+    "en": "abhorred",
+    "pos": "動詞・過去形／過去分詞",
+    "ipa": "əbˈhɔrd",
+    "ja": "心底嫌悪した、忌み嫌われた",
+    "tip": "原形は abhor。abhorred、abhorring と r を重ねる。道徳的に許しがたいものへの強い嫌悪を表す。be abhorred by は受け身。",
+    "examples": [
+      [
+        "She abhorred injustice even when it worked to her advantage.",
+        "たとえ自分に有利に働くときでも、彼女は不正を心底憎んだ。",
+        "abhor injustice",
+        "不正を心底憎む"
+      ]
+    ]
+  },
+  {
+    "id": 62,
+    "book": "rorty",
+    "en": "self-loathing",
+    "pos": "名詞",
+    "ipa": "ˌself ˈloʊðɪŋ",
+    "ja": "自己嫌悪、自己憎悪",
+    "tip": "自分自身に向かう激しい嫌悪感。国家や集団を主語にすると、自分たちの存在そのものを嫌悪するという比喩になる。",
+    "examples": [
+      [
+        "A nation can face its past without descending into self-loathing.",
+        "国は自己嫌悪に陥らずに自らの過去と向き合うことができる。",
+        "descend into self-loathing",
+        "自己嫌悪に陥る"
+      ]
+    ]
+  },
+  {
+    "id": 63,
+    "book": "rorty",
+    "en": "be appalled by ...",
+    "pos": "動詞句",
+    "ipa": "bi əˈpɔld baɪ",
+    "ja": "～に愕然とする、～に戦慄する",
+    "tip": "残酷さや不正に接して、衝撃や嫌悪感を覚えること。by の後に衝撃を与えた事柄を置く。at も使える。",
+    "examples": [
+      [
+        "Readers were appalled by the brutality described in the report.",
+        "読者は報告書に記された残虐さに戦慄した。",
+        "be appalled by the brutality",
+        "その残虐さに戦慄する"
+      ]
+    ]
+  },
+  {
+    "id": 64,
+    "book": "rorty",
+    "en": "chastise",
+    "pos": "他動詞",
+    "ipa": "tʃæˈstaɪz",
+    "ja": "厳しく叱責する、非難する、懲らしめる",
+    "tip": "chastise の直後に非難される人を、for の後に理由を置く。新聞や評論で、公人の言動を厳しく批判する場合にも使う。",
+    "examples": [
+      [
+        "The editor chastised the reporter for ignoring the evidence.",
+        "編集長は証拠を無視した記者を厳しく叱責した。",
+        "chastise someone for doing something",
+        "～したことで人を厳しく叱責する"
+      ]
+    ]
+  },
+  {
+    "id": 65,
+    "book": "rorty",
+    "en": "intersubjective consensus",
+    "pos": "名詞句",
+    "ipa": "ˌɪntərsəbˈdʒektɪv kənˈsensəs",
+    "ja": "間主観的合意、複数の主体の間に成立する共通了解",
+    "tip": "inter- は「～の間」。異なる視点をもつ人々が共有する判断を指す。合意が成立したことと、その判断が客観的に真であることは区別できる。",
+    "examples": [
+      [
+        "Can we reach an intersubjective consensus on what counts as evidence?",
+        "何を証拠と認めるかについて、私たちは間主観的合意に達することができるだろうか。",
+        "reach an intersubjective consensus",
+        "間主観的合意に達する"
+      ]
+    ]
+  },
+  {
+    "id": 66,
+    "book": "rorty",
+    "en": "light-mindedness",
+    "pos": "名詞",
+    "ipa": "ˌlaɪtˈmaɪndɪdnəs",
+    "ja": "軽薄さ、浅慮、思慮の足りなさ",
+    "tip": "light-minded に -ness を付けた名詞。重要なことを軽く扱う態度を批判する語。陽気さを表す lightheartedness と区別する。",
+    "examples": [
+      [
+        "Critics accused him of light-mindedness for joking about the crisis.",
+        "危機を冗談の種にした彼を、批評家たちは軽薄だと非難した。",
+        "accuse someone of light-mindedness",
+        "人を軽薄だと非難する"
+      ]
+    ]
+  },
+  {
+    "id": 67,
+    "book": "rorty",
+    "en": "naiveté",
+    "pos": "名詞",
+    "ipa": "ˌnɑːiːvˈteɪ",
+    "ja": "無邪気さ、素朴さ、世間知らず、考えの甘さ",
+    "tip": "形容詞は naive。名詞には naïveté、naivety という綴りもある。善意や素直さに注目する場合と、現実への認識の甘さを批判する場合がある。",
+    "examples": [
+      [
+        "His critics mistook his optimism for political naiveté.",
+        "彼の批判者たちは、その楽観主義を政治に対する認識の甘さと取り違えた。",
+        "political naiveté",
+        "政治に対する認識の甘さ"
+      ]
+    ]
+  }
+];
 const $=id=>document.getElementById(id);
 function load(k,f){try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}}
 let extras=load('wai-extras',[]),books=load('wai-books',[{id:'rorty',title:'Achieving Our Country',author:'Richard Rorty (1998)'}]),progress=load('wai-progress',{}),index=0,order=null;
@@ -10,11 +1185,45 @@ const all=()=>[...base,...extras].filter(w=>w.book===$('book').value);
 const key=w=>$('direction').value+':'+w.book+':'+w.id;
 function fillBooks(selected){$('book').replaceChildren(...books.map(b=>{let o=document.createElement('option');o.value=b.id;o.textContent=b.author+' — '+b.title;return o}));if(selected)$('book').value=selected}
 function pool(){let f=$('filter').value;let a=all().filter(w=>{let p=progress[key(w)];return f==='all'||(f==='due'&&(!p||p.due<=Date.now()))||(f==='new'&&(!p||!p.level))||(f==='learned'&&p?.level>0)});return order?a.sort((x,y)=>order.indexOf(x.id)-order.indexOf(y.id)):a}
-function render(){let a=pool(),w=a[index%(a.length||1)];$('stats').textContent='全 '+all().length+' 語 ／ 習得済み '+all().filter(w=>progress[key(w)]?.level>0).length+' 語 ／ 今日の復習 '+all().filter(w=>!progress[key(w)]||progress[key(w)].due<=Date.now()).length+' 語';$('count').textContent=w?(index%a.length+1)+' / '+a.length:'完了';$('question').textContent=w?w[$('direction').value]:'対象カードはありません';$('answer').textContent=w?w[$('direction').value==='en'?'ja':'en']:'';$('details').textContent=w?[w.pos,w.ipa?'/'+w.ipa+'/':'',w.example,w.note].filter(Boolean).join(' · '):'';$('answer').hidden=$('details').hidden=$('rating').hidden=true;$('reveal').hidden=!w;$('next').disabled=!w;renderList()}
-function renderList(){let q=$('search').value.toLowerCase();$('entries').replaceChildren(...all().filter(w=>[w.en,w.ja,w.note].join(' ').toLowerCase().includes(q)).map(w=>{let d=document.createElement('details');d.className='panel';let s=document.createElement('summary');s.textContent=w.en+' — '+w.ja;d.append(s);let p=document.createElement('p');p.textContent=[w.pos,w.ipa?'/'+w.ipa+'/':'',w.example,w.note].filter(Boolean).join(' · ');d.append(p);return d}))}
+function render(){let a=pool(),w=a[index%(a.length||1)];$('stats').textContent='全 '+all().length+' 語 ／ 習得済み '+all().filter(w=>progress[key(w)]?.level>0).length+' 語 ／ 今日の復習 '+all().filter(w=>!progress[key(w)]||progress[key(w)].due<=Date.now()).length+' 語';$('count').textContent=w?(index%a.length+1)+' / '+a.length:'完了';$('question').textContent=w?w[$('direction').value]:'対象カードはありません';$('answer').textContent=w?w[$('direction').value==='en'?'ja':'en']:'';showDetails($('details'),w);$('answer').hidden=$('details').hidden=$('rating').hidden=true;$('reveal').hidden=!w;$('next').disabled=!w;renderList()}
+function addLine(root,tag,value,cls=''){
+  let n=document.createElement(tag);n.className=cls;n.textContent=value;root.append(n);return n
+}
+function showDetails(root,w){
+  root.replaceChildren();if(!w)return;
+  let box=addLine(root,'div','','reading');
+  const head=t=>addLine(box,'h3',t);
+  const line=(t,c)=>addLine(box,'p',t,c);
+  if(w.pos)line(w.pos,'meta');
+  if(w.ipa)line('/'+w.ipa+'/','meta');
+  if(w.example){head('用例・チャンク');line(w.example,'phrase');if(w.exampleJa)line(w.exampleJa,'gloss')}
+  (w.examples||[]).forEach(([en,ja,chunk,meaning],i)=>{
+    let num=w.examples.length>1?' '+(i+1):'';
+    head(chunk?'コロケーションと例文'+num:'例文・和訳'+num);
+    if(chunk){line(chunk,'phrase');line(meaning,'gloss')}
+    let pair=addLine(box,'div','','pair');
+    addLine(pair,'p',en,'en').lang='en';
+    addLine(pair,'p',ja,'gloss')
+  });
+  if(w.tip){head('読解のポイント');for(let t of w.tip.match(/[^。]+。?/g))line(t)}
+  if(w.note){head(w.tip?'語源・補足':'解説');line(w.note)}
+}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").trim();
+function renderList(){
+  if($('list').hidden)return;
+  let q=norm($('search').value);
+  $('entries').replaceChildren(...all().filter(w=>norm([w.en,w.ja,w.example,w.exampleJa,w.tip,w.note,...(w.examples||[]).flat()].join(' ')).includes(q)).map(w=>{
+    let d=document.createElement('details');d.className='panel';
+    let s=addLine(d,'summary',w.en);addLine(s,'span',w.ja);
+    showDetails(addLine(d,'div',''),w);return d
+  }))
+}
 function rate(g){let a=pool(),w=a[index%a.length];if(!w)return;let k=key(w),level=g?Math.min((progress[k]?.level||0)+1,6):0;progress[k]={level,due:Date.now()+(g?[1,3,7,14,30,60][level-1]*86400000:0)};save('wai-progress',progress);if($('filter').value==='all'||!g)index++;render()}
 $('reveal').onclick=()=>{$('answer').hidden=$('details').hidden=$('rating').hidden=false;$('reveal').hidden=true};$('again').onclick=()=>rate(false);$('good').onclick=()=>rate(true);$('next').onclick=()=>{index++;render()};$('shuffle').onclick=()=>{order=all().map(w=>w.id);for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}index=0;render()};$('book').onchange=$('direction').onchange=$('filter').onchange=()=>{index=0;order=null;render()};$('search').oninput=renderList;
-for(let tab of ['study','list','add'])$(tab+'Tab').onclick=()=>{for(let t of ['study','list','add']){$(t).hidden=t!==tab;$(t+'Tab').classList.toggle('primary',t===tab)}};
-$('wordForm').onsubmit=e=>{e.preventDefault();let w={id:'local-'+Date.now(),book:$('book').value};for(let f of ['en','ja','pos','ipa','example','note'])w[f]=$(f).value.trim();if(!w.en||!w.ja||all().some(x=>x.en.toLowerCase()===w.en.toLowerCase())){$('notice').textContent='空欄または登録済みの語です';return}extras.push(w);save('wai-extras',extras);e.target.reset();$('notice').textContent='語彙を追加しました';render()};
-$('bookForm').onsubmit=e=>{e.preventDefault();let b={id:'book-'+Date.now(),title:$('title').value.trim(),author:$('author').value.trim()};if(!b.title||!b.author)return;books.push(b);save('wai-books',books);fillBooks(b.id);e.target.reset();$('notice').textContent='書籍を追加しました';index=0;order=null;render()};fillBooks();render();
+for(let tab of ['study','list','add'])$(tab+'Tab').onclick=()=>{for(let t of ['study','list','add']){$(t).hidden=t!==tab;$(t+'Tab').classList.toggle('primary',t===tab)}renderList()};
+$('wordForm').onsubmit=e=>{e.preventDefault();let w={id:'local-'+Date.now(),book:$('book').value};for(let f of ['en','ja','pos','ipa','example','exampleJa','note'])w[f]=$(f).value.trim();if(!w.en||!w.ja||all().some(x=>x.en.toLowerCase()===w.en.toLowerCase())){$('notice').textContent='空欄または登録済みの語です';return}extras.push(w);save('wai-extras',extras);e.target.reset();$('notice').textContent='語彙を追加しました';render()};
+$('bookForm').onsubmit=e=>{e.preventDefault();let b={id:'book-'+Date.now(),title:$('title').value.trim(),author:$('author').value.trim()};if(!b.title||!b.author)return;books.push(b);save('wai-books',books);fillBooks(b.id);e.target.reset();$('notice').textContent='書籍を追加しました';index=0;order=null;render()};fillBooks();
+const start=all().findIndex(w=>w.en===new URLSearchParams(location.search).get('word'));
+if(start>=0){$('filter').value='all';index=start}
+render();
 </script></body></html>
